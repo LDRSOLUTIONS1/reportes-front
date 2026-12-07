@@ -27,6 +27,7 @@ import Chip from "@mui/material/Chip";
 
 const ModalDetalleAcuerdos = ({ open, handleClose, acuerdo }) => {
   const theme = useTheme();
+  const p = theme.vars?.palette ?? theme.palette;
   const [value, setValue] = useState(0);
 
   if (!acuerdo) return null;
@@ -114,7 +115,7 @@ const ModalDetalleAcuerdos = ({ open, handleClose, acuerdo }) => {
     >
       <DialogTitle
         sx={{
-          borderBottom: `1px solid ${theme.palette.divider}`,
+          borderBottom: `1px solid ${p.divider}`,
           py: 2,
         }}
       >
@@ -175,7 +176,7 @@ const ModalDetalleAcuerdos = ({ open, handleClose, acuerdo }) => {
                 sx={{
                   borderRadius: 2,
                   boxShadow: "none",
-                  border: `1px solid ${theme.palette.divider}`,
+                  border: `1px solid ${p.divider}`,
                 }}
               >
                 <Table>
@@ -202,7 +203,7 @@ const ModalDetalleAcuerdos = ({ open, handleClose, acuerdo }) => {
                         key={index}
                         sx={{
                           "&:nth-of-type(odd)": {
-                            backgroundColor: theme.palette.action.hover,
+                            backgroundColor: p.action.hover,
                           },
                         }}
                       >
@@ -210,7 +211,7 @@ const ModalDetalleAcuerdos = ({ open, handleClose, acuerdo }) => {
                           sx={{
                             fontWeight: 600,
                             width: "35%",
-                            borderRight: `1px solid ${theme.palette.divider}`,
+                            borderRight: `1px solid ${p.divider}`,
                           }}
                         >
                           {row.label}
@@ -236,7 +237,7 @@ const ModalDetalleAcuerdos = ({ open, handleClose, acuerdo }) => {
                 sx={{
                   borderRadius: 2,
                   boxShadow: "none",
-                  border: `1px solid ${theme.palette.divider}`,
+                  border: `1px solid ${p.divider}`,
                 }}
               >
                 <Table>
@@ -288,7 +289,7 @@ const ModalDetalleAcuerdos = ({ open, handleClose, acuerdo }) => {
                         key={index}
                         sx={{
                           "&:nth-of-type(odd)": {
-                            backgroundColor: theme.palette.action.hover,
+                            backgroundColor: p.action.hover,
                           },
                         }}
                       >
@@ -296,7 +297,7 @@ const ModalDetalleAcuerdos = ({ open, handleClose, acuerdo }) => {
                           sx={{
                             fontWeight: 600,
                             width: "35%",
-                            borderRight: `1px solid ${theme.palette.divider}`,
+                            borderRight: `1px solid ${p.divider}`,
                           }}
                         >
                           {row.label}
@@ -331,7 +332,7 @@ const ModalDetalleAcuerdos = ({ open, handleClose, acuerdo }) => {
                   sx={{
                     borderRadius: 2,
                     boxShadow: "none",
-                    border: `1px solid ${theme.palette.divider}`,
+                    border: `1px solid ${p.divider}`,
                   }}
                 >
                   <Table>
@@ -347,7 +348,7 @@ const ModalDetalleAcuerdos = ({ open, handleClose, acuerdo }) => {
                             key={d.id}
                             sx={{
                               "&:nth-of-type(odd)": {
-                                backgroundColor: theme.palette.action.hover,
+                                backgroundColor: p.action.hover,
                               },
                             }}
                           >
@@ -355,7 +356,7 @@ const ModalDetalleAcuerdos = ({ open, handleClose, acuerdo }) => {
                               sx={{
                                 fontWeight: 600,
                                 width: "35%",
-                                borderRight: `1px solid ${theme.palette.divider}`,
+                                borderRight: `1px solid ${p.divider}`,
                               }}
                             >
                               {d.numero_reprogramacion === 0
@@ -387,7 +388,7 @@ const ModalDetalleAcuerdos = ({ open, handleClose, acuerdo }) => {
                                 {d.motivo_reprogramacion && (
                                   <Typography
                                     variant="caption"
-                                    sx={{ color: theme.palette.text.secondary }}
+                                    sx={{ color: p.text.secondary }}
                                   >
                                     Motivo: {d.motivo_reprogramacion}
                                   </Typography>
@@ -396,7 +397,7 @@ const ModalDetalleAcuerdos = ({ open, handleClose, acuerdo }) => {
                                 {d.user?.name && (
                                   <Typography
                                     variant="caption"
-                                    sx={{ color: theme.palette.text.disabled }}
+                                    sx={{ color: p.text.disabled }}
                                   >
                                     {d.user.name} ·{" "}
                                     {dateFormatter(d.created_at)}

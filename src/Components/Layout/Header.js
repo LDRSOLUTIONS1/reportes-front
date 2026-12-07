@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import KeyboardReturnIcon from "@mui/icons-material/KeyboardReturn";
+import { Box } from "@mui/material";
 import { AppProvider } from "@toolpad/core/AppProvider";
 import { DashboardLayout } from "@toolpad/core/DashboardLayout";
 import { createTheme } from "@mui/material/styles";
@@ -148,8 +149,28 @@ export default function Header({ children }) {
         title: "",
       }}
     >
-      <DashboardLayout defaultSidebarCollapsed initialExpandedItems={[]}>
-        {children}
+      <DashboardLayout
+        defaultSidebarCollapsed
+        initialExpandedItems={[]}
+        sx={{
+          height: ["100vh", "100dvh"],
+          width: "100%",
+          "& main": {
+            WebkitOverflowScrolling: "touch",
+          },
+        }}
+      >
+        <Box
+          sx={{
+            flex: "1 0 auto",
+            width: "100%",
+            minWidth: 0,
+            display: "flex",
+            flexDirection: "column",
+          }}
+        >
+          {children}
+        </Box>
       </DashboardLayout>
     </AppProvider>
   );

@@ -1,19 +1,29 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  Avatar,
   Box,
-  Stepper,
+  Button,
+  Chip,
+  CircularProgress,
+  Divider,
+  IconButton,
+  Paper,
+  Stack,
   Step,
   StepLabel,
-  Button,
-  Paper,
+  Stepper,
+  Tooltip,
   Typography,
-  CircularProgress,
 } from "@mui/material";
+import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
+import TourIcon from "@mui/icons-material/Tour";
+import { useNavigate } from "react-router-dom";
 import { useForm, FormProvider } from "react-hook-form";
 
 import StepInformacionGeneral from "./StepInformacionGeneral";
 import ClienteDirectoSteps from "./ClienteDirectoSteps";
 import DistribuidorSteps from "./DistribuidorSteps";
+import useThemeTokens from "../../../Utils/useThemeTokens";
 
 const stepInformacionGeneral = {
   label: "Información General",
@@ -30,6 +40,9 @@ const stepInformacionGeneral = {
 };
 
 const VisitaStepper = ({ onSubmit, defaultValues, mode = "create" }) => {
+  const navigate = useNavigate();
+  const { tint, surface, surfaceElevated, subtleBorder } = useThemeTokens();
+
   const methods = useForm({
     defaultValues,
     mode: "onChange",
@@ -40,131 +53,77 @@ const VisitaStepper = ({ onSubmit, defaultValues, mode = "create" }) => {
 
   const visitType = methods.watch("visit_type");
 
-  /*
-   * Construye los steps dependiendo del tipo de visita
-   */
   const steps = useMemo(() => {
     if (visitType === "cliente_directo") {
       return [stepInformacionGeneral, ...ClienteDirectoSteps];
     }
-
     if (visitType === "distribuidor") {
       return [stepInformacionGeneral, ...DistribuidorSteps];
     }
-
     return [stepInformacionGeneral];
   }, [visitType]);
 
-  /*
-   * Cargar los valores cuando estamos editando
-   */
   useEffect(() => {
     if (defaultValues) {
       methods.reset(defaultValues);
     }
   }, [defaultValues, methods]);
 
-  /*
-   * Si cambia el tipo de visita y el step actual
-   * ya no existe, regresar al primer step.
-   */
   useEffect(() => {
     if (activeStep > steps.length - 1) {
       setActiveStep(0);
     }
   }, [steps, activeStep]);
 
-  /*
-   * Avanzar al siguiente step.
-   * Aquí sí se mantiene la validación.
-   */
   const nextStep = async () => {
     const { fields } = steps[activeStep];
-
     const valid = await methods.trigger(fields);
-
     if (!valid) return;
-
     setActiveStep((prev) => prev + 1);
   };
 
-  /*
-   * Regresar al step anterior.
-   */
   const backStep = () => {
     setActiveStep((prev) => prev - 1);
   };
 
-  /*
-   * Ir directamente a un step.
-   *
-   * En edición se permite hacer clic en cualquier apartado.
-   * En creación se mantiene el flujo normal.
-   */
   const goToStep = (index) => {
     if (mode === "edit") {
       setActiveStep(index);
     }
   };
 
-  /*
-   * Guardar / actualizar la visita
-   */
   const guardar = async (data) => {
     if (isSubmitting) return;
 
     const formData = new FormData();
 
     Object.entries(data).forEach(([key, value]) => {
-      /*
-       * Ignorar valores null o undefined
-       */
       if (value === null || value === undefined) {
         return;
       }
 
-      /*
-       * Archivos individuales
-       */
       if (value instanceof File) {
         formData.append(key, value);
         return;
       }
 
-      /*
-       * Evidencias
-       */
       if (key === "evidencias") {
         value.forEach((item, index) => {
-          /*
-           * Archivo nuevo
-           */
           if (item.file instanceof File) {
             formData.append(`evidencias[${index}]`, item.file);
           }
-
-          /*
-           * Evidencia existente
-           */
           if (item.id) {
             formData.append("evidencias_existentes[]", item.id);
           }
         });
-
         return;
       }
 
-      /*
-       * Arrays / objetos
-       */
       if (typeof value === "object") {
         formData.append(key, JSON.stringify(value));
         return;
       }
 
-      /*
-       * Valores simples
-       */
       formData.append(key, value);
     });
 
@@ -180,83 +139,193 @@ const VisitaStepper = ({ onSubmit, defaultValues, mode = "create" }) => {
   };
 
   const StepComponent = steps[activeStep]?.component;
+  const currentStepLabel = steps[activeStep]?.label || "";
 
   return (
-    <FormProvider {...methods}>
-      <Paper sx={{ p: 4 }}>
-        {/* STEPPER */}
-        <Stepper activeStep={activeStep} alternativeLabel sx={{ mb: 5 }}>
-          {steps.map((step, index) => (
-            <Step key={step.label}>
-              <StepLabel
-                onClick={() => goToStep(index)}
-                sx={{
-                  cursor: mode === "edit" ? "pointer" : "default",
+    <Box
+      sx={{
+        px: { xs: 2, sm: 3, md: 4 },
+        py: { xs: 2.5, md: 3.5 },
+        maxWidth: 1280,
+        width: "100%",
+        mx: "auto",
+      }}
+    >
+      <FormProvider {...methods}>
+        <Paper
+          elevation={0}
+          sx={{
+            borderRadius: 3,
+            backgroundColor: surface,
+            border: `1px solid ${subtleBorder}`,
+            overflow: "hidden",
+          }}
+        >
+          {/* ===== Encabezado del Formulario ===== */}
+          <Box
+            sx={{
+              px: { xs: 2.5, sm: 3.5 },
+              py: 2.25,
+              backgroundColor: surfaceElevated,
+              borderBottom: `1px solid ${subtleBorder}`,
+              display: "flex",
+              flexWrap: "wrap",
+              gap: 2,
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <Stack direction="row" spacing={1.75} alignItems="center">
+              <Tooltip title="Volver al listado de visitas">
+                <IconButton
+                  onClick={() => navigate("/Visitas")}
+                  sx={{
+                    border: `1px solid ${subtleBorder}`,
+                    borderRadius: 2,
+                    color: "text.primary",
+                  }}
+                >
+                  <ArrowBackRoundedIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
 
-                  "&:hover .MuiStepLabel-label": {
-                    color: mode === "edit" ? "primary.main" : "inherit",
-                  },
+              <Avatar
+                variant="rounded"
+                sx={{
+                  width: 42,
+                  height: 42,
+                  borderRadius: 2,
+                  bgcolor: tint(0.15),
+                  color: "primary.main",
                 }}
               >
-                {step.label}
-              </StepLabel>
-            </Step>
-          ))}
-        </Stepper>
+                <TourIcon />
+              </Avatar>
 
-        {/* CONTENIDO DEL STEP */}
-        <Box mb={4}>
-          {StepComponent ? (
-            <StepComponent mode={mode} />
-          ) : (
-            <Typography color="text.secondary">
-              Selecciona el tipo de visita para continuar.
-            </Typography>
-          )}
-        </Box>
+              <Box>
+                <Typography variant="h6" fontWeight={800} color="text.primary">
+                  {mode === "edit"
+                    ? `Editar visita comercial${defaultValues?.id ? ` #${defaultValues.id}` : ""}`
+                    : "Nueva visita comercial"}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {currentStepLabel || "Completa los datos del reporte"}
+                </Typography>
+              </Box>
+            </Stack>
 
-        {/* BOTONES */}
-        <Box display="flex" justifyContent="space-between">
-          {/* ATRÁS */}
-          <Button
-            variant="outlined"
-            disabled={activeStep === 0 || isSubmitting}
-            onClick={backStep}
+            <Chip
+              label={`Paso ${activeStep + 1} de ${steps.length}`}
+              color="primary"
+              variant="outlined"
+              sx={{ fontWeight: 700 }}
+            />
+          </Box>
+
+          {/* ===== Stepper Responsivo ===== */}
+          <Box
+            sx={{
+              px: { xs: 2, sm: 3.5 },
+              py: 2.5,
+              overflowX: "auto",
+              borderBottom: `1px solid ${subtleBorder}`,
+            }}
           >
-            Atrás
-          </Button>
+            <Stepper
+              activeStep={activeStep}
+              alternativeLabel
+              sx={{ minWidth: steps.length > 3 ? 560 : "auto" }}
+            >
+              {steps.map((step, index) => (
+                <Step key={step.label}>
+                  <StepLabel
+                    onClick={() => goToStep(index)}
+                    sx={{
+                      cursor: mode === "edit" ? "pointer" : "default",
+                      "&:hover .MuiStepLabel-label": {
+                        color: mode === "edit" ? "primary.main" : "inherit",
+                      },
+                    }}
+                  >
+                    {step.label}
+                  </StepLabel>
+                </Step>
+              ))}
+            </Stepper>
+          </Box>
 
-          {/* ÚLTIMO STEP */}
-          {activeStep === steps.length - 1 ? (
-            <Button
-              variant="contained"
-              onClick={methods.handleSubmit(guardar)}
-              disabled={isSubmitting}
-              startIcon={
-                isSubmitting ? (
-                  <CircularProgress size={18} color="inherit" />
-                ) : null
-              }
+          {/* ===== Contenido del Step ===== */}
+          <Box sx={{ p: { xs: 2.5, sm: 4 } }}>
+            <Box sx={{ minHeight: 240 }}>
+              {StepComponent ? (
+                <StepComponent mode={mode} />
+              ) : (
+                <Typography color="text.secondary">
+                  Selecciona el tipo de visita para continuar.
+                </Typography>
+              )}
+            </Box>
+
+            <Divider sx={{ my: 3, borderColor: subtleBorder }} />
+
+            {/* ===== Botones de Navegación ===== */}
+            <Stack
+              direction="row"
+              justifyContent="space-between"
+              alignItems="center"
             >
-              {isSubmitting
-                ? "Guardando..."
-                : mode === "edit"
-                  ? "Actualizar"
-                  : "Guardar"}
-            </Button>
-          ) : (
-            /* SIGUIENTE */
-            <Button
-              variant="contained"
-              onClick={nextStep}
-              disabled={(activeStep === 0 && !visitType) || isSubmitting}
-            >
-              Siguiente
-            </Button>
-          )}
-        </Box>
-      </Paper>
-    </FormProvider>
+              <Button
+                variant="outlined"
+                disabled={activeStep === 0 || isSubmitting}
+                onClick={backStep}
+                sx={{ borderRadius: 2, textTransform: "none", fontWeight: 600 }}
+              >
+                Atrás
+              </Button>
+
+              {activeStep === steps.length - 1 ? (
+                <Button
+                  variant="contained"
+                  onClick={methods.handleSubmit(guardar)}
+                  disabled={isSubmitting}
+                  startIcon={
+                    isSubmitting ? (
+                      <CircularProgress size={18} color="inherit" />
+                    ) : null
+                  }
+                  sx={{
+                    borderRadius: 2,
+                    textTransform: "none",
+                    fontWeight: 700,
+                    px: 3,
+                  }}
+                >
+                  {isSubmitting
+                    ? "Guardando..."
+                    : mode === "edit"
+                      ? "Actualizar visita"
+                      : "Guardar visita"}
+                </Button>
+              ) : (
+                <Button
+                  variant="contained"
+                  onClick={nextStep}
+                  disabled={(activeStep === 0 && !visitType) || isSubmitting}
+                  sx={{
+                    borderRadius: 2,
+                    textTransform: "none",
+                    fontWeight: 700,
+                    px: 3,
+                  }}
+                >
+                  Siguiente
+                </Button>
+              )}
+            </Stack>
+          </Box>
+        </Paper>
+      </FormProvider>
+    </Box>
   );
 };
 

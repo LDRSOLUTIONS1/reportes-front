@@ -231,7 +231,7 @@ const StepEvidencias = () => {
                     zIndex: 2,
 
                     "&:hover": {
-                      bgcolor: "grey.100",
+                      bgcolor: "action.selected",
                     },
                   }}
                 >
@@ -270,7 +270,7 @@ const StepEvidencias = () => {
                       flexDirection: "column",
                       alignItems: "center",
                       justifyContent: "center",
-                      bgcolor: "grey.100",
+                      bgcolor: "action.hover",
                       borderRadius: 1,
                       gap: 1,
                     }}

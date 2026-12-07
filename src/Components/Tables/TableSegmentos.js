@@ -1,22 +1,20 @@
 import React, { useContext, useState } from "react";
-import { Box, Typography, Paper, useTheme, useMediaQuery } from "@mui/material";
+import { Button } from "@mui/material";
 import VisibilityIcon from "@mui/icons-material/Visibility";
-import { DataGrid, GridActionsCellItem } from "@mui/x-data-grid";
+import EditIcon from "@mui/icons-material/Edit";
+import AddIcon from "@mui/icons-material/Add";
+import SegmentIcon from "@mui/icons-material/Segment";
+import { GridActionsCellItem } from "@mui/x-data-grid";
+import AppDataGrid from "./AppDataGrid";
 import ModalDetalleSegmentos from "../Modals/ModalDetalleSegmentos";
 import SegmentosContext from "../../Context/Segmentos/SegmentosContext";
-import EditIcon from "@mui/icons-material/Edit";
 import { dateFormatter } from "../../Utils/dateFormatter";
 import EditSegmentos from "../../Moduls/Segmentos/EditSegmentos";
-import AddIcon from "@mui/icons-material/Add";
-import { Button } from "@mui/material";
 import AddSegmentos from "../../Moduls/Segmentos/AddSegmentos";
 import { EstadoChip } from "../../Utils/EstadoChip";
-import { esES } from "@mui/x-data-grid/locales";
 
 export default function TableSegmentos({ rows = [] }) {
   const { segmento, GetSegmento } = useContext(SegmentosContext);
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const role_id = localStorage.getItem("role_id");
 
   const [openModal, setOpenModal] = useState(false);
@@ -43,7 +41,6 @@ export default function TableSegmentos({ rows = [] }) {
   const handleClickOpenAdd = () => {
     setOpenModalAdd(true);
   };
-
   const handleClickCloseAdd = () => {
     setOpenModalAdd(false);
   };
@@ -55,11 +52,12 @@ export default function TableSegmentos({ rows = [] }) {
       flex: 0.5,
       align: "center",
       headerAlign: "center",
-      minWidth: 50,
+      minWidth: 100,
       type: "actions",
       getActions: (params) => {
         const actions = [
           <GridActionsCellItem
+            key="view"
             icon={<VisibilityIcon sx={{ color: "#42A5F5" }} />}
             label="Ver detalles"
             onClick={() => handleClickOpen(params.id)}
@@ -68,6 +66,7 @@ export default function TableSegmentos({ rows = [] }) {
         if (role_id !== "4") {
           actions.push(
             <GridActionsCellItem
+              key="edit"
               icon={<EditIcon sx={{ color: "#ed6c02" }} />}
               label="Editar"
               onClick={() => handleClickOpenEdit(params.id)}
@@ -81,10 +80,10 @@ export default function TableSegmentos({ rows = [] }) {
     {
       field: "id",
       headerName: "Id",
-      flex: 1,
+      flex: 0.5,
       align: "center",
       headerAlign: "center",
-      minWidth: 100,
+      minWidth: 90,
     },
     {
       field: "name",
@@ -92,32 +91,32 @@ export default function TableSegmentos({ rows = [] }) {
       flex: 1,
       align: "center",
       headerAlign: "center",
-      minWidth: 100,
+      minWidth: 140,
     },
     {
       field: "description",
-      headerName: "Descripción",
-      flex: 1,
+      headerName: "Descripción",
+      flex: 1.5,
       align: "center",
       headerAlign: "center",
-      minWidth: 100,
+      minWidth: 200,
     },
     {
       field: "created_at",
       headerName: "Creado en",
-      flex: 1,
+      flex: 0.8,
       align: "center",
       headerAlign: "center",
-      minWidth: 100,
+      minWidth: 130,
       renderCell: (params) => dateFormatter(params.value),
     },
     {
       field: "estado",
       headerName: "Estatus",
-      flex: 0.5,
+      flex: 0.6,
       align: "center",
       headerAlign: "center",
-      minWidth: 100,
+      minWidth: 120,
       type: "singleSelect",
       valueOptions: [
         { value: 1, label: "Inactivo" },
@@ -129,110 +128,26 @@ export default function TableSegmentos({ rows = [] }) {
 
   return (
     <>
-      <Paper
-        elevation={0}
-        sx={{
-          p: 3,
-          borderRadius: 4,
-          border: "1px solid #000000",
-        }}
-      >
-        <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
-          Lista de segmentos
-        </Typography>
-
-        <Box
-          sx={{
-            width: "100%",
-            height: isMobile ? 400 : 500,
-          }}
-        >
-          <DataGrid
-            rows={rows}
-            columns={columns}
-            showToolbar
-            autoHeight={isMobile}
-            checkboxSelection={false}
-            disableRowSelectionOnClick
-            pageSizeOptions={[5, 10, 20, 50, 100]}
-            initialState={{
-              pagination: {
-                paginationModel: { pageSize: 10, page: 0 },
-              },
-              sorting: {
-                sortModel: [{ field: "id", sort: "desc" }],
-              },
-            }}
-            slots={{
-              toolbar: () => (
-                <Box
-                  sx={{
-                    p: 1,
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                  }}
-                >
-                  <Typography fontWeight={600}>Total: {rows.length}</Typography>
-                  {role_id !== "4" && (
-                    <Button
-                      variant="contained"
-                      startIcon={<AddIcon />}
-                      onClick={handleClickOpenAdd}
-                      sx={{ borderRadius: 3 }}
-                    >
-                      Nuevo segmento
-                    </Button>
-                  )}
-                </Box>
-              ),
-            }}
-            localeText={esES.components.MuiDataGrid.defaultProps.localeText}
-            sx={{
-              border: "none",
-
-              "& .MuiDataGrid-columnHeaders": {
-                backgroundColor: theme.palette.grey[100],
-                fontWeight: 700,
-                fontSize: "0.85rem",
-                letterSpacing: 0.5,
-                borderBottom: `2px solid ${theme.palette.primary.main}`,
-              },
-              "& .MuiDataGrid-footerContainer": {
-                borderTop: `2px solid ${theme.palette.primary.main}`,
-              },
-
-              "& .MuiDataGrid-cell": {
-                borderBottom: "1px solid #000000",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-              },
-
-              "& .MuiDataGrid-columnSeparator": {
-                opacity: 0.3,
-                cursor: "col-resize",
-              },
-
-              "& .MuiDataGrid-columnSeparator:hover": {
-                opacity: 1,
-                color: theme.palette.primary.main,
-              },
-
-              "& .MuiDataGrid-columnHeader:active .MuiDataGrid-columnSeparator":
-                {
-                  color: theme.palette.primary.main,
-                  width: 2,
-                },
-
-              "& .MuiDataGrid-row:hover": {
-                backgroundColor: theme.palette.action.hover,
-                transition: "0.2s ease-in-out",
-              },
-            }}
-          />
-        </Box>
-      </Paper>
+      <AppDataGrid
+        tableId="segmentos"
+        title="Lista de segmentos"
+        subtitle="Catálogo de segmentos comerciales"
+        icon={<SegmentIcon />}
+        rows={rows}
+        columns={columns}
+        exportName="Segmentos"
+        actions={
+          role_id !== "4" ? (
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={handleClickOpenAdd}
+            >
+              Nuevo segmento
+            </Button>
+          ) : null
+        }
+      />
       <ModalDetalleSegmentos
         open={openModal}
         handleClose={handleClose}

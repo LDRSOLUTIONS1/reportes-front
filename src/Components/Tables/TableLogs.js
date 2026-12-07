@@ -1,29 +1,27 @@
 import React from "react";
-import {
-  Box,
-  Typography,
-  Paper,
-  Chip,
-  useTheme,
-  useMediaQuery,
-} from "@mui/material";
-import { DataGrid } from "@mui/x-data-grid";
+import { Chip } from "@mui/material";
+import HistoryIcon from "@mui/icons-material/History";
+import AppDataGrid from "./AppDataGrid";
 import { dateFormatter } from "../../Utils/dateFormatter";
-import { esES } from "@mui/x-data-grid/locales";
 
 export default function TableLogs({ rows = [] }) {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-
   const columns = [
+    {
+      field: "id",
+      headerName: "Id",
+      flex: 0.5,
+      align: "center",
+      headerAlign: "center",
+      minWidth: 85,
+    },
     {
       field: "nombre_usuario",
       headerName: "Usuario",
       flex: 1,
       align: "center",
       headerAlign: "center",
-      minWidth: 100,
-      valueGetter: (value, row) => row.user?.name ?? "N/A",
+      minWidth: 160,
+      valueGetter: (_, row) => row.user?.name ?? "N/A",
     },
     {
       field: "login_at",
@@ -31,7 +29,7 @@ export default function TableLogs({ rows = [] }) {
       flex: 1,
       align: "center",
       headerAlign: "center",
-      minWidth: 100,
+      minWidth: 165,
       renderCell: (params) => dateFormatter(params.value),
     },
     {
@@ -40,10 +38,12 @@ export default function TableLogs({ rows = [] }) {
       flex: 1,
       align: "center",
       headerAlign: "center",
-      minWidth: 100,
+      minWidth: 165,
+      valueGetter: (_, row) =>
+        row.logout_at ? dateFormatter(row.logout_at) : "Sesión activa",
       renderCell: (params) =>
-        params.value ? (
-          dateFormatter(params.value)
+        params.row.logout_at ? (
+          dateFormatter(params.row.logout_at)
         ) : (
           <Chip
             label="Sesión activa"
@@ -54,119 +54,55 @@ export default function TableLogs({ rows = [] }) {
         ),
     },
     {
-      field: "ip_address",
-      headerName: "IP",
-      flex: 1,
+      field: "estado_sesion",
+      headerName: "Estatus",
+      flex: 0.7,
       align: "center",
       headerAlign: "center",
-      minWidth: 100,
+      minWidth: 130,
+      type: "singleSelect",
+      valueOptions: [
+        { value: "activa", label: "Activa" },
+        { value: "cerrada", label: "Cerrada" },
+      ],
+      valueGetter: (_, row) => (row.logout_at ? "cerrada" : "activa"),
+      renderCell: (params) => (
+        <Chip
+          label={params.value === "activa" ? "Activa" : "Cerrada"}
+          color={params.value === "activa" ? "success" : "default"}
+          size="small"
+          variant="outlined"
+        />
+      ),
+    },
+    {
+      field: "ip_address",
+      headerName: "IP",
+      flex: 0.8,
+      align: "center",
+      headerAlign: "center",
+      minWidth: 130,
     },
     {
       field: "user_agent",
       headerName: "Navegador",
-      flex: 1,
+      flex: 1.4,
       align: "center",
       headerAlign: "center",
-      minWidth: 100,
+      minWidth: 220,
     },
   ];
 
   return (
-    <>
-      <Paper
-        elevation={0}
-        sx={{
-          p: 3,
-          borderRadius: 4,
-          border: "1px solid #000000",
-        }}
-      >
-        <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
-          Lista de logs
-        </Typography>
-
-        <Box
-          sx={{
-            width: "100%",
-            height: isMobile ? 400 : 500,
-          }}
-        >
-          <DataGrid
-            rows={rows}
-            columns={columns}
-            showToolbar
-            autoHeight={isMobile}
-            checkboxSelection={false}
-            disableRowSelectionOnClick
-            pageSizeOptions={[5, 10, 20, 50, 100]}
-            initialState={{
-              pagination: {
-                paginationModel: { pageSize: 10, page: 0 },
-              },
-              sorting: {
-                sortModel: [{ field: "id", sort: "desc" }],
-              },
-            }}
-            slots={{
-              toolbar: () => (
-                <Box
-                  sx={{
-                    p: 1,
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                  }}
-                >
-                  <Typography fontWeight={600}>Total: {rows.length}</Typography>
-                </Box>
-              ),
-            }}
-            localeText={esES.components.MuiDataGrid.defaultProps.localeText}
-            sx={{
-              border: "none",
-
-              "& .MuiDataGrid-columnHeaders": {
-                backgroundColor: theme.palette.grey[100],
-                fontWeight: 700,
-                fontSize: "0.85rem",
-                letterSpacing: 0.5,
-                borderBottom: `2px solid ${theme.palette.primary.main}`,
-              },
-              "& .MuiDataGrid-footerContainer": {
-                borderTop: `2px solid ${theme.palette.primary.main}`,
-              },
-
-              "& .MuiDataGrid-cell": {
-                borderBottom: "1px solid #000000",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-              },
-
-              "& .MuiDataGrid-columnSeparator": {
-                opacity: 0.3,
-                cursor: "col-resize",
-              },
-
-              "& .MuiDataGrid-columnSeparator:hover": {
-                opacity: 1,
-                color: theme.palette.primary.main,
-              },
-
-              "& .MuiDataGrid-columnHeader:active .MuiDataGrid-columnSeparator":
-                {
-                  color: theme.palette.primary.main,
-                  width: 2,
-                },
-
-              "& .MuiDataGrid-row:hover": {
-                backgroundColor: theme.palette.action.hover,
-                transition: "0.2s ease-in-out",
-              },
-            }}
-          />
-        </Box>
-      </Paper>
-    </>
+    <AppDataGrid
+      tableId="logs"
+      title="Lista de logs"
+      subtitle="Bitácora de inicios y cierres de sesión"
+      icon={<HistoryIcon />}
+      rows={rows}
+      columns={columns}
+      statusField="estado_sesion"
+      exportName="Logs_Acceso"
+    />
   );
 }

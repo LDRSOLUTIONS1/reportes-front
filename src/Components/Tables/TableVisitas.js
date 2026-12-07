@@ -1,67 +1,103 @@
-import React, { useContext } from "react";
+import React, { useContext, useMemo } from "react";
 import {
   Box,
-  Typography,
-  Paper,
-  useTheme,
-  useMediaQuery,
+  Button,
+  Chip,
   CircularProgress,
+  Typography,
 } from "@mui/material";
 import VisibilityIcon from "@mui/icons-material/Visibility";
-import { DataGrid, GridActionsCellItem } from "@mui/x-data-grid";
 import EditIcon from "@mui/icons-material/Edit";
-import { dateFormatter } from "../../Utils/dateFormatter";
 import AddIcon from "@mui/icons-material/Add";
-import { Button } from "@mui/material";
-import { EstadoChip } from "../../Utils/EstadoChip";
-import { esES } from "@mui/x-data-grid/locales";
-import { useNavigate } from "react-router-dom";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
+import TourIcon from "@mui/icons-material/Tour";
+import GroupsIcon from "@mui/icons-material/Groups";
+import BusinessIcon from "@mui/icons-material/Business";
+import StorefrontIcon from "@mui/icons-material/Storefront";
+import { GridActionsCellItem } from "@mui/x-data-grid";
+import { useNavigate } from "react-router-dom";
+import AppDataGrid from "./AppDataGrid";
 import VisitasContext from "../../Context/Visitas/VisitasContext";
+import { dateFormatter } from "../../Utils/dateFormatter";
+import useThemeTokens from "../../Utils/useThemeTokens";
+import {
+  TIPO_VISITA_OPTIONS,
+  VISIT_TYPE_OPTIONS,
+  getAvailableMonths,
+  getClientesVisitados,
+  getDestinatarioVisita,
+  getDiasVisita,
+  getFechaVisitaTexto,
+  getVisitMonthKey,
+} from "../../Utils/visitasMetrics";
 
 export default function TableVisitas({ rows = [] }) {
-  const theme = useTheme();
+  const { p, isDark, tint } = useThemeTokens();
   const navigate = useNavigate();
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const role_id = localStorage.getItem("role_id");
   const { descargarPDF, loadingPdfIds } = useContext(VisitasContext);
 
-  const visit_type = [
-    { id: "cliente_directo", nombre: "Cliente directo" },
-    { id: "distribuidor", nombre: "Distribuidor" },
-  ];
+  const directoColor = isDark ? "#60A5FA" : "#2563EB";
+  const distribuidorColor = isDark ? "#A78BFA" : "#7C3AED";
 
-  const tipo_visita = [
-    { id: "presentacion_comercial", nombre: "Presentación comercial" },
-    { id: "capacitacion_operativa", nombre: "Capacitación operativa" },
-    { id: "capacitacion_producto", nombre: "Capacitación producto" },
-    { id: "acompanamiento_comercial", nombre: "Acompañamiento comercial" },
-    { id: "operativa", nombre: "Operativa" },
-    { id: "otro", nombre: "Otro" },
-  ];
+  const monthOptions = useMemo(() => getAvailableMonths(rows), [rows]);
 
-  const visitTypeMap = Object.fromEntries(
-    visit_type.map((item) => [item.id, item.nombre]),
-  );
+  const customKpis = useMemo(() => {
+    const list = Array.isArray(rows) ? rows : [];
+    const totalClientes = list.reduce(
+      (acc, r) => acc + getClientesVisitados(r),
+      0,
+    );
+    const totalDirecto = list.filter(
+      (r) => r.visit_type === "cliente_directo",
+    ).length;
+    const totalDistribuidor = list.filter(
+      (r) => r.visit_type === "distribuidor",
+    ).length;
 
-  const tipoVisitaMap = Object.fromEntries(
-    tipo_visita.map((item) => [item.id, item.nombre]),
-  );
+    return [
+      {
+        label: "Total de visitas",
+        value: list.length,
+        color: p.primary.main,
+        icon: <TourIcon />,
+      },
+      {
+        label: "Total clientes visitados",
+        value: totalClientes,
+        color: isDark ? "#38BDF8" : "#0284C7",
+        icon: <GroupsIcon />,
+      },
+      {
+        label: "Cliente directo",
+        value: totalDirecto,
+        color: directoColor,
+        icon: <BusinessIcon />,
+      },
+      {
+        label: "Distribuidor",
+        value: totalDistribuidor,
+        color: distribuidorColor,
+        icon: <StorefrontIcon />,
+      },
+    ];
+  }, [rows, p, isDark, directoColor, distribuidorColor]);
 
   const columns = [
     {
       field: "actions",
       headerName: "Acciones",
-      flex: 1,
+      flex: 0.7,
       align: "center",
       headerAlign: "center",
-      minWidth: 100,
+      minWidth: 120,
       type: "actions",
       getActions: (params) => {
         const descargando = loadingPdfIds?.includes(params.id);
         const actions = [
           <GridActionsCellItem
-            icon={<VisibilityIcon sx={{ color: "#42A5F5" }} />}
+            key="view"
+            icon={<VisibilityIcon sx={{ color: "#38BDF8" }} />}
             label="Ver detalles"
             onClick={() => navigate(`/DetalleVisita/${params.id}`)}
           />,
@@ -69,7 +105,8 @@ export default function TableVisitas({ rows = [] }) {
         if (role_id !== "4") {
           actions.push(
             <GridActionsCellItem
-              icon={<EditIcon sx={{ color: "#ed6c02" }} />}
+              key="edit"
+              icon={<EditIcon sx={{ color: "#FB923C" }} />}
               label="Editar"
               onClick={() => navigate(`/EditarVisita/${params.id}`)}
             />,
@@ -77,11 +114,12 @@ export default function TableVisitas({ rows = [] }) {
         }
         actions.push(
           <GridActionsCellItem
+            key="pdf"
             icon={
               descargando ? (
                 <CircularProgress size={20} thickness={5} />
               ) : (
-                <PictureAsPdfIcon sx={{ color: "#d32f2f" }} />
+                <PictureAsPdfIcon sx={{ color: "#EF4444" }} />
               )
             }
             label={descargando ? "Descargando..." : "Descargar PDF"}
@@ -96,45 +134,157 @@ export default function TableVisitas({ rows = [] }) {
     {
       field: "id",
       headerName: "Id",
-      flex: 1,
+      flex: 0.5,
       align: "center",
       headerAlign: "center",
-      minWidth: 100,
+      minWidth: 80,
     },
     {
       field: "destinatario",
       headerName: "Cliente / Distribuidor",
-      flex: 1,
+      flex: 1.3,
+      align: "left",
+      headerAlign: "left",
+      minWidth: 210,
+      valueGetter: (_, row) => getDestinatarioVisita(row),
+      renderCell: (params) => {
+        const row = params.row;
+        const primary = getDestinatarioVisita(row);
+        const sub =
+          row.visit_type === "distribuidor"
+            ? [row.distributor_visit?.grupo, row.distributor_visit?.plaza]
+                .filter(Boolean)
+                .join(" · ")
+            : "Cliente directo";
+
+        return (
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+              height: "100%",
+              lineHeight: 1.2,
+              overflow: "hidden",
+            }}
+          >
+            <Typography variant="body2" fontWeight={600} color="text.primary" noWrap>
+              {primary}
+            </Typography>
+            {sub && (
+              <Typography variant="caption" color="text.secondary" noWrap>
+                {sub}
+              </Typography>
+            )}
+          </Box>
+        );
+      },
+    },
+    {
+      field: "clientes_visitados",
+      headerName: "Total de clientes visitados",
+      type: "number",
+      flex: 0.9,
       align: "center",
       headerAlign: "center",
-      minWidth: 180,
-      valueGetter: (_, row) => {
-        if (row.visit_type === "cliente_directo") {
-          return row.client_visit?.razon_social ?? "Sin cliente";
-        }
-
-        if (row.visit_type === "distribuidor") {
-          return row.distributor_visit?.distribuidor ?? "Sin distribuidor";
-        }
-
-        return "Sin información";
+      minWidth: 195,
+      valueGetter: (_, row) => getClientesVisitados(row),
+      renderCell: (params) => {
+        const val = Number(params.value ?? 0);
+        return (
+          <Box
+            sx={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              minWidth: 36,
+              px: 1.25,
+              py: 0.3,
+              borderRadius: 1.5,
+              fontWeight: 700,
+              fontSize: "0.85rem",
+              backgroundColor: val > 0 ? tint(0.16) : p.action.hover,
+              color: val > 0 ? p.primary.main : p.text.secondary,
+            }}
+          >
+            {val}
+          </Box>
+        );
       },
+    },
+    {
+      field: "dias_en_campo",
+      headerName: "Días en campo",
+      type: "number",
+      flex: 0.7,
+      align: "center",
+      headerAlign: "center",
+      minWidth: 130,
+      valueGetter: (_, row) => getDiasVisita(row),
     },
     {
       field: "user",
       headerName: "Regional",
-      flex: 1,
-      align: "center",
-      headerAlign: "center",
-      minWidth: 180,
-
+      flex: 1.2,
+      align: "left",
+      headerAlign: "left",
+      minWidth: 200,
       valueGetter: (_, row) => {
         const name = row.user?.name;
         const email = row.user?.email;
-
         if (!name && !email) return "Sin regional";
-
         return `${name ?? "Sin nombre"} - ${email ?? "Sin email"}`;
+      },
+      renderCell: (params) => {
+        const name = params.row.user?.name || "Sin regional";
+        const email = params.row.user?.email || "";
+        return (
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+              height: "100%",
+              lineHeight: 1.2,
+              overflow: "hidden",
+            }}
+          >
+            <Typography variant="body2" fontWeight={600} color="text.primary" noWrap>
+              {name}
+            </Typography>
+            {email && (
+              <Typography variant="caption" color="text.secondary" noWrap>
+                {email}
+              </Typography>
+            )}
+          </Box>
+        );
+      },
+    },
+    {
+      field: "visit_type",
+      headerName: "Categoría",
+      flex: 0.85,
+      align: "center",
+      headerAlign: "center",
+      minWidth: 145,
+      type: "singleSelect",
+      valueOptions: VISIT_TYPE_OPTIONS,
+      renderCell: (params) => {
+        const esDirecto = params.value === "cliente_directo";
+        const color = esDirecto ? directoColor : distribuidorColor;
+        return (
+          <Chip
+            size="small"
+            label={esDirecto ? "Cliente directo" : "Distribuidor"}
+            sx={{
+              fontWeight: 700,
+              bgcolor: `${color}1F`,
+              color,
+              border: `1px solid ${color}45`,
+            }}
+          />
+        );
       },
     },
     {
@@ -143,33 +293,44 @@ export default function TableVisitas({ rows = [] }) {
       flex: 1,
       align: "center",
       headerAlign: "center",
-      minWidth: 100,
-      valueGetter: (_, row) =>
-        tipoVisitaMap[row.tipo_visita] ?? row.tipo_visita,
+      minWidth: 170,
+      type: "singleSelect",
+      valueOptions: TIPO_VISITA_OPTIONS,
+    },
+    {
+      field: "mes_visita",
+      headerName: "Mes",
+      flex: 0.8,
+      align: "center",
+      headerAlign: "center",
+      minWidth: 145,
+      type: "singleSelect",
+      valueOptions: monthOptions,
+      valueGetter: (_, row) => getVisitMonthKey(row),
     },
     {
       field: "objetivo",
       headerName: "Objetivo de la visita",
       flex: 1,
-      align: "center",
-      headerAlign: "center",
-      minWidth: 100,
+      align: "left",
+      headerAlign: "left",
+      minWidth: 180,
     },
     {
       field: "logros_estrategia",
       headerName: "Logros/Estrategia",
       flex: 1,
-      align: "center",
-      headerAlign: "center",
-      minWidth: 100,
+      align: "left",
+      headerAlign: "left",
+      minWidth: 180,
     },
     {
       field: "segment_id",
       headerName: "Segmento",
-      flex: 1,
+      flex: 0.7,
       align: "center",
       headerAlign: "center",
-      minWidth: 100,
+      minWidth: 120,
       valueGetter: (_, row) => row.segment?.name ?? "Sin segmento",
     },
     {
@@ -178,135 +339,42 @@ export default function TableVisitas({ rows = [] }) {
       flex: 1,
       align: "center",
       headerAlign: "center",
-      minWidth: 220,
-      valueGetter: (_, row) => {
-        const inicio = dateFormatter(row.fecha_inicio);
-        const fin = dateFormatter(row.fecha_fin);
-
-        if (!row.fecha_fin || row.fecha_inicio === row.fecha_fin) {
-          return inicio;
-        }
-
-        return `${inicio} - ${fin}`;
-      },
+      minWidth: 210,
+      valueGetter: (_, row) => getFechaVisitaTexto(row),
     },
     {
       field: "created_at",
       headerName: "Creado en",
-      flex: 1,
+      flex: 0.8,
       align: "center",
       headerAlign: "center",
-      minWidth: 100,
+      minWidth: 130,
       renderCell: (params) => dateFormatter(params.value),
     },
   ];
 
   return (
-    <>
-      <Paper
-        elevation={0}
-        sx={{
-          p: 3,
-          borderRadius: 4,
-          border: "1px solid #000000",
-        }}
-      >
-        <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
-          Lista de visitas
-        </Typography>
-
-        <Box
-          sx={{
-            width: "100%",
-            height: isMobile ? 400 : 500,
-          }}
-        >
-          <DataGrid
-            rows={rows}
-            columns={columns}
-            showToolbar
-            autoHeight={isMobile}
-            checkboxSelection={false}
-            disableRowSelectionOnClick
-            pageSizeOptions={[5, 10, 20, 50, 100]}
-            initialState={{
-              pagination: {
-                paginationModel: { pageSize: 10, page: 0 },
-              },
-              sorting: {
-                sortModel: [{ field: "id", sort: "desc" }],
-              },
-            }}
-            slots={{
-              toolbar: () => (
-                <Box
-                  sx={{
-                    p: 1,
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                  }}
-                >
-                  <Typography fontWeight={600}>Total: {rows.length}</Typography>
-                  {role_id !== "4" && (
-                    <Button
-                      variant="contained"
-                      startIcon={<AddIcon />}
-                      onClick={() => navigate("/NuevaVisita")}
-                      sx={{ borderRadius: 3 }}
-                    >
-                      Nueva visita
-                    </Button>
-                  )}
-                </Box>
-              ),
-            }}
-            localeText={esES.components.MuiDataGrid.defaultProps.localeText}
-            sx={{
-              border: "none",
-
-              "& .MuiDataGrid-columnHeaders": {
-                backgroundColor: theme.palette.grey[100],
-                fontWeight: 700,
-                fontSize: "0.85rem",
-                letterSpacing: 0.5,
-                borderBottom: `2px solid ${theme.palette.primary.main}`,
-              },
-              "& .MuiDataGrid-footerContainer": {
-                borderTop: `2px solid ${theme.palette.primary.main}`,
-              },
-
-              "& .MuiDataGrid-cell": {
-                borderBottom: "1px solid #000000",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-              },
-
-              "& .MuiDataGrid-columnSeparator": {
-                opacity: 0.3,
-                cursor: "col-resize",
-              },
-
-              "& .MuiDataGrid-columnSeparator:hover": {
-                opacity: 1,
-                color: theme.palette.primary.main,
-              },
-
-              "& .MuiDataGrid-columnHeader:active .MuiDataGrid-columnSeparator":
-                {
-                  color: theme.palette.primary.main,
-                  width: 2,
-                },
-
-              "& .MuiDataGrid-row:hover": {
-                backgroundColor: theme.palette.action.hover,
-                transition: "0.2s ease-in-out",
-              },
-            }}
-          />
-        </Box>
-      </Paper>
-    </>
+    <AppDataGrid
+      tableId="visitas"
+      title="Lista de visitas"
+      subtitle="Historial y seguimiento de visitas comerciales"
+      icon={<TourIcon />}
+      rows={rows}
+      columns={columns}
+      customKpis={customKpis}
+      statusField="visit_type"
+      exportName="Visitas_Comerciales"
+      actions={
+        role_id !== "4" ? (
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={() => navigate("/NuevaVisita")}
+          >
+            Nueva visita
+          </Button>
+        ) : null
+      }
+    />
   );
 }

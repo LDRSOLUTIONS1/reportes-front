@@ -9,20 +9,28 @@ const AuthReducer = (state, action) => {
         usuario: action.payload,
         user: action.payload,
         loading: false,
+        errorAuth: null,
+        sessionExpired: false,
       };
     case LOGIN_SUCCESS:
       return {
         ...state,
+        token: action.payload?.token ?? state.token,
         authenticated: true,
         loading: false,
+        errorAuth: null,
+        sessionExpired: false,
       };
     case LOGIN_ERROR:
       return {
         ...state,
         authenticated: false,
         token: null,
+        usuario: {},
+        user: {},
         loading: false,
-        errorAuth: "No está autenticado",
+        errorAuth: action.payload?.message || "No está autenticado",
+        sessionExpired: Boolean(action.payload?.sessionExpired),
       };
     default:
       return state;
@@ -30,4 +38,3 @@ const AuthReducer = (state, action) => {
 };
 
 export default AuthReducer;
-

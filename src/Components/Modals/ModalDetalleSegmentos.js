@@ -23,6 +23,7 @@ import { EstadoChip } from "../../Utils/EstadoChip";
 
 const ModalDetalleSegmentos = ({ open, handleClose, segmento }) => {
   const theme = useTheme();
+  const p = theme.vars?.palette ?? theme.palette;
   const [value, setValue] = useState(0);
 
   if (!segmento) return null;
@@ -45,7 +46,7 @@ const ModalDetalleSegmentos = ({ open, handleClose, segmento }) => {
     >
       <DialogTitle
         sx={{
-          borderBottom: `1px solid ${theme.palette.divider}`,
+          borderBottom: `1px solid ${p.divider}`,
           py: 2,
         }}
       >
@@ -96,7 +97,7 @@ const ModalDetalleSegmentos = ({ open, handleClose, segmento }) => {
           sx={{
             borderRadius: 2,
             boxShadow: "none",
-            border: `1px solid ${theme.palette.divider}`,
+            border: `1px solid ${p.divider}`,
           }}
         >
           <Table>
@@ -118,7 +119,7 @@ const ModalDetalleSegmentos = ({ open, handleClose, segmento }) => {
                   key={index}
                   sx={{
                     "&:nth-of-type(odd)": {
-                      backgroundColor: theme.palette.action.hover,
+                      backgroundColor: p.action.hover,
                     },
                   }}
                 >
@@ -126,7 +127,7 @@ const ModalDetalleSegmentos = ({ open, handleClose, segmento }) => {
                     sx={{
                       fontWeight: 600,
                       width: "35%",
-                      borderRight: `1px solid ${theme.palette.divider}`,
+                      borderRight: `1px solid ${p.divider}`,
                     }}
                   >
                     {row.label}
