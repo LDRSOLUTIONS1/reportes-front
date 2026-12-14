@@ -13,12 +13,16 @@ export async function MethodGetPDF(url, data = {}, config = {}) {
   });
 }
 
-export async function MethodPost(url, data) {
-  return await clienteAxios.post(url, data);
+export async function MethodPost(url, data, config = {}) {
+  return await clienteAxios.post(url, data, config);
 }
 
-export async function MethodPut(url, data) {
-  return await clienteAxios.put(url, data);
+export async function MethodPut(url, data, config = {}) {
+  return await clienteAxios.put(url, data, config);
+}
+
+export async function MethodPatch(url, data) {
+  return await clienteAxios.patch(url, data);
 }
 
 export async function MethodDelete(url) {

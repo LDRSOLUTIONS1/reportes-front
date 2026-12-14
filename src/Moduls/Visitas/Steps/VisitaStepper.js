@@ -25,7 +25,7 @@ import ClienteDirectoSteps from "./ClienteDirectoSteps";
 import DistribuidorSteps from "./DistribuidorSteps";
 import useThemeTokens from "../../../Utils/useThemeTokens";
 
-const stepInformacionGeneral = {
+const stepInformacionGeneral = {  
   label: "Información General",
   component: StepInformacionGeneral,
   fields: [

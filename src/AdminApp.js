@@ -8,6 +8,7 @@ import VisitasState from "./Context/Visitas/VisitasState";
 import AcuerdosState from "./Context/Acuerdos/AcuerdosState";
 import LogsState from "./Context/Logs/LogsState";
 import SegmentosState from "./Context/Segmentos/SegmentosState";
+import RagState from "./Context/Rag/RagState";
 
 const AdminApp = () => {
   return (
@@ -19,7 +20,9 @@ const AdminApp = () => {
               <AcuerdosState>
                 <LogsState>
                   <SegmentosState>
-                    <AppRouter />
+                    <RagState>
+                      <AppRouter />
+                    </RagState>
                   </SegmentosState>
                 </LogsState>
               </AcuerdosState>

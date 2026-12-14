@@ -13,6 +13,7 @@ import Acuerdos from "../Moduls/Acuerdos/Acuerdos";
 import Logs from "../Moduls/Logs/Logs";
 import DetalleVisitas from "../Moduls/Visitas/DetalleVisitas";
 import Segmentos from "../Moduls/Segmentos/Segmentos";
+import AsistenteIA from "../Moduls/AsistenteIA/AsistenteIA";
 
 const SuperAdminRoutes = () => {
   return (
@@ -23,6 +24,7 @@ const SuperAdminRoutes = () => {
       <Route path="/EditarVisita/:id" element={<EditVisitas />} />
       <Route path="/DetalleVisita/:id" element={<DetalleVisitas />} />
       <Route path="/Acuerdos" element={<Acuerdos />} />
+      <Route path="/AsistenteIA" element={<AsistenteIA />} />
       <Route path="/Segmentos" element={<Segmentos />} />
 
       <Route path="/Usuarios" element={<Usuarios />} />

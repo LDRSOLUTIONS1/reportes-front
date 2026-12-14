@@ -15,6 +15,8 @@ import TourIcon from "@mui/icons-material/Tour";
 import TaskAltIcon from "@mui/icons-material/TaskAlt";
 import HistoryIcon from "@mui/icons-material/History";
 import SegmentIcon from "@mui/icons-material/Segment";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
+import FloatingAiAssistant from "../AiAssistant/FloatingAiAssistant";
 
 const theme = createTheme({
   cssVariables: {
@@ -41,6 +43,12 @@ const MODULOS = [
     segment: "Acuerdos",
     title: "Acuerdos",
     icon: <TaskAltIcon />,
+  },
+  {
+    id: 9,
+    segment: "AsistenteIA",
+    title: "Asistente IA",
+    icon: <AutoAwesomeIcon />,
   },
   {
     id: 8,
@@ -74,8 +82,14 @@ const MODULOS = [
   },
 ];
 
-const construirMenu = (role_id) => {
+const construirMenu = (role_id, userId) => {
   return MODULOS.map((modulo) => {
+    // Asistente IA: únicamente disponible para el usuario ID 2
+    if (modulo.id === 9 && userId !== 2) {
+      return null;
+    }
+
+    // Mantener los permisos actuales por rol
     if (!tienePermisoMenu(role_id, modulo.id)) return null;
     if (!modulo.children) return modulo;
 
@@ -83,7 +97,7 @@ const construirMenu = (role_id) => {
       tienePermisoMenu(role_id, child.id),
     );
 
-    if (childrenFiltrados.length === 0) return null;
+    if (childrenFiltrados.length === 0) return null; 
 
     return {
       ...modulo,
@@ -95,6 +109,11 @@ const construirMenu = (role_id) => {
 export default function Header({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
+  // Identificador del usuario
+  const userId = Number(localStorage.getItem("id"));
+
+  // Identificador del rol
+  const role_id = Number(localStorage.getItem("role_id"));
 
   const router = useMemo(
     () => ({
@@ -117,15 +136,13 @@ export default function Header({ children }) {
     [location.pathname, navigate],
   );
 
-  const role_id = Number(localStorage.getItem("role_id"));
-
   const menuItems = useMemo(() => {
-    const baseMenu = construirMenu(role_id);
+    const baseMenu = construirMenu(role_id, userId);
 
     return [
       ...baseMenu,
       { kind: "divider" },
-
+      
       {
         segment: "volver-intranet",
         title: "Regresar a la intranet",
@@ -137,7 +154,7 @@ export default function Header({ children }) {
         icon: <DescriptionIcon />,
       },
     ];
-  }, [role_id]);
+  }, [role_id, userId]);
 
   return (
     <AppProvider
@@ -170,6 +187,8 @@ export default function Header({ children }) {
           }}
         >
           {children}
+          {/* Asistente flotante: únicamente usuario ID 2 */}
+          {userId === 2 && <FloatingAiAssistant />}
         </Box>
       </DashboardLayout>
     </AppProvider>
